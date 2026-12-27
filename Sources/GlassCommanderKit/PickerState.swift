@@ -17,14 +17,13 @@ public struct PickerState {
         case choose([URL])
     }
 
-    /// What the keys act on. Typing filters only in `files`; F shows letters in `side` and `none`.
-    public enum Focus { case files, side, path, none }
+    /// What the keys act on. Typing filters only in `files`; F shows letters in `side`.
+    public enum Focus { case files, side, path }
 
     public let places: [Place]
     public internal(set) var placeIndex = 0
     public internal(set) var focus = Focus.files
     public internal(set) var hinting = false
-    var hintTyped = ""
     public private(set) var pathText = ""
     public private(set) var suggestions: [URL] = []
     public internal(set) var suggestionIndex: Int?
@@ -59,7 +58,6 @@ public struct PickerState {
         folder = target.standardizedFileURL
         filter = ""
         index = 0
-        hintTyped = ""
         let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey]
         do {
             let urls = try FileManager.default.contentsOfDirectory(
@@ -87,15 +85,6 @@ public struct PickerState {
         let child = folder.lastPathComponent
         show(folder.deletingLastPathComponent())
         index = entries.firstIndex { $0.url.lastPathComponent == child } ?? 0
-    }
-
-    /// One label per side panel folder, then one per row: single letters while they suffice,
-    /// otherwise two for all, so no label is the start of another.
-    public var hintLabels: [String] {
-        let letters = "abcdefghijklmnopqrstuvwxyz".map(String.init)
-        let count = places.count + visible.count
-        if count <= letters.count { return Array(letters.prefix(count)) }
-        return Array(letters.flatMap { first in letters.map { first + $0 } }.prefix(count))
     }
 
     // MARK: path bar

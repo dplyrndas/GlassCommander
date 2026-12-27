@@ -20,13 +20,13 @@ extension PickerState {
         }
 
         switch event.keyCode {
-        case 53: // escape: leave the letters, then the focus, then the picker
+        case 53: // escape: leave the letters; from the list go to the side panel; there, close
             if hinting {
                 hinting = false
-            } else if focus == .none {
-                return .close
+            } else if focus == .files {
+                focus = .side
             } else {
-                focus = .none
+                return .close
             }
         case 48: // tab: side panel <-> list
             hinting = false
@@ -60,27 +60,14 @@ extension PickerState {
                 editPath()
             } else if focus == .files {
                 filter += typed
-            } else if hinting {
-                hintTyped += typed.lowercased()
-                let labels = hintLabels
-                if let hit = labels.firstIndex(of: hintTyped) {
-                    if hit < places.count {
-                        show(places[hit].url)
-                        focus = .none
-                    } else {
-                        let entry = visible[hit - places.count]
-                        if entry.isFolder {
-                            show(entry.url)
-                        } else {
-                            return .choose([entry.url])
-                        }
-                    }
-                } else if !labels.contains(where: { $0.hasPrefix(hintTyped) }) {
-                    hintTyped = ""
+            } else if hinting { // one letter per area
+                let letter = typed.lowercased()
+                if letter == "s" || letter == "l" {
+                    focus = letter == "s" ? .side : .files
+                    hinting = false
                 }
             } else if typed.lowercased() == "f" {
                 hinting = true
-                hintTyped = ""
             }
         }
         return .handled

@@ -55,14 +55,13 @@ enum SelfTest {
             report("open file", opened == ["two.txt"])
             press("\u{F702}", 123)
             press("\u{1b}", 53)
+            report("esc goes to side panel", commander.state.focus == .side)
             press("f", 3)
-            let labels = commander.state.hintLabels
-            if let row = commander.state.visible.firstIndex(where: { $0.isFolder }) {
-                for letter in labels[commander.state.places.count + row] { press(String(letter), 0) }
-            }
-            report("f letters", commander.state.folder.lastPathComponent == "Folder")
-            press("\u{1b}", 53)
-            press("\u{F702}", 123)
+            press("s", 1)
+            let side = commander.state.focus == .side && !commander.state.hinting
+            press("f", 3)
+            press("l", 37)
+            report("f letters", side && commander.state.focus == .files && !commander.state.hinting)
             press("/", 44)
             for letter in "Fol" { press(String(letter), 0) }
             report("path suggestions", commander.state.suggestions.map { $0.lastPathComponent } == ["Folder"])

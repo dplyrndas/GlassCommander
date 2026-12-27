@@ -32,9 +32,11 @@ public struct PickerView: View {
                     sidebar(state)
                         .frame(width: 180)
                         .focusBorder(state.focus == .side)
+                        .overlay(alignment: .top) { if state.hinting { badge("s").offset(y: -7) } }
                     list(state)
                         .frame(maxWidth: .infinity)
                         .focusBorder(state.focus == .files)
+                        .overlay(alignment: .top) { if state.hinting { badge("l").offset(y: -7) } }
                         .overlay(alignment: .top) { suggestionList(state) }
                 }
                 Text(footer(state))
@@ -43,6 +45,7 @@ public struct PickerView: View {
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(nsColor: .windowBackgroundColor).opacity(0.85)))
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.3)))
             .shadow(color: Color.black.opacity(0.25), radius: 16, y: 8)
             .padding(.horizontal, 36)
@@ -52,9 +55,9 @@ public struct PickerView: View {
 
     private func footer(_ state: PickerState) -> String {
         if state.focus == .path { return "type a path   ↑↓ choose   tab/→ complete   ↩ go   esc back" }
-        if state.hinting { return "type a letter to open a folder or \(verb) a file   / path bar   esc leave letters" }
+        if state.hinting { return "s side panel   l file list   / path bar   esc leave letters" }
         if state.focus == .files {
-            return "↑↓ move   →/↩ open   ← up   type to filter   space mark   ⌘↩ \(verb) folder or marked   / path   tab side panel   esc leave list"
+            return "↑↓ move   →/↩ open   ← up   type to filter   space mark   ⌘↩ \(verb) folder or marked   / path   tab side panel   esc side panel"
         }
         return "F letters   / path bar   tab list   ⌘↩ \(verb) folder or marked   esc close"
     }
@@ -114,15 +117,13 @@ public struct PickerView: View {
     }
 
     private func sidebar(_ state: PickerState) -> some View {
-        let labels = state.hinting ? state.hintLabels : []
-        return ScrollViewReader { proxy in
+        ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 2) {
                     ForEach(Array(state.places.enumerated()), id: \.element.id) { offset, place in
                         let current = place.url.path == state.folder.path
                         row(icon: "folder", name: place.name,
-                            highlighted: state.focus == .side ? offset == state.placeIndex : current, marked: false,
-                            hint: offset < labels.count ? labels[offset] : nil)
+                            highlighted: state.focus == .side ? offset == state.placeIndex : current, marked: false)
                             .id(offset)
                             .onTapGesture {
                                 self.state.placeIndex = offset
@@ -138,8 +139,7 @@ public struct PickerView: View {
     }
 
     private func list(_ state: PickerState) -> some View {
-        let labels = state.hinting ? state.hintLabels : []
-        return VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Spacer()
                 if !state.marked.isEmpty { Text("\(state.marked.count) marked").font(.system(size: 11)) }
@@ -155,8 +155,7 @@ public struct PickerView: View {
                         ForEach(Array(state.visible.enumerated()), id: \.element.id) { offset, entry in
                             row(icon: entry.isFolder ? "folder.fill" : fileIcon, name: entry.url.lastPathComponent,
                                 highlighted: state.focus != .side && offset == state.index,
-                                marked: state.marked.contains(entry.url),
-                                hint: state.places.count + offset < labels.count ? labels[state.places.count + offset] : nil)
+                                marked: state.marked.contains(entry.url))
                                 .id(entry.id)
                                 .onTapGesture(count: 2) {
                                     if entry.isFolder { self.state.show(entry.url) } else { onChoose([entry.url]) }
@@ -182,9 +181,8 @@ public struct PickerView: View {
         }
     }
 
-    private func row(icon: String, name: String, highlighted: Bool, marked: Bool, hint: String? = nil) -> some View {
+    private func row(icon: String, name: String, highlighted: Bool, marked: Bool) -> some View {
         HStack(spacing: 8) {
-            if let hint { badge(hint) }
             Image(systemName: icon)
                 .frame(width: 18)
                 .foregroundStyle(Color.accentColor)

@@ -1,7 +1,7 @@
 # GlassCommander
 
 A keyboard-driven file browser for the Mac, with Finder's sidebar folders (your own shortcuts
-included), a path bar with folder suggestions and letters on every item.
+included), a path bar with folder suggestions and F-key letters.
 
 It browses and opens files. It does not copy, move, rename or delete yet.
 
@@ -18,8 +18,8 @@ It browses and opens files. It does not copy, move, rename or delete yet.
 | ⌘Return | Open the marked items, or the highlighted or current folder |
 | Tab | Switch to the side panel and back |
 | / | Path bar: folders are suggested as you type; ↑ / ↓ choose, Tab completes, Return goes |
-| F (file list not focused) | Show a letter on every folder and file; type it to open |
-| Esc | Leave the path bar, letters, list or side panel, then hide the app |
+| F (side panel focused) | Show letters: S for the side panel, L for the file list, / for the path bar |
+| Esc | Leave the path bar or letters; from the file list go to the side panel; there, hide the app |
 
 ## Use it as a library
 
