@@ -5,7 +5,7 @@ included), a path bar with folder suggestions and F-key letters.
 
 It browses and opens files. It does not copy, move, rename or delete yet.
 
-**[GlassPlay](https://github.com/dplyrndas/GlassPlay) depends on this repo**: its file picker is the
+**[FlintPlay](https://github.com/dplyrndas/FlintPlay) depends on this repo**: its file picker is the
 `GlassCommanderKit` library from here. This repo depends on nothing and builds on its own.
 
 ## Keys
@@ -27,7 +27,7 @@ It browses and opens files. It does not copy, move, rename or delete yet.
 ## Use it as a library
 
 The `GlassCommanderKit` product is the same browser as a file picker inside another app
-(`PickerState` and `PickerView`). [GlassPlay](https://github.com/dplyrndas/GlassPlay) uses it.
+(`PickerState` and `PickerView`). [FlintPlay](https://github.com/dplyrndas/FlintPlay) uses it.
 It cannot replace the system's open dialog in apps that do not include it.
 
 ## Build
