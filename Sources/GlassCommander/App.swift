@@ -90,6 +90,17 @@ struct KeyCatcher: NSViewRepresentable {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// A self-test must never come in front of the user's work.
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        guard CommandLine.arguments.contains("--selftest") else { return }
+        NSApp.setActivationPolicy(.accessory)
+        NotificationCenter.default.addObserver(forName: NSWindow.didUpdateNotification, object: nil, queue: nil) { note in
+            guard let window = note.object as? NSWindow, window.alphaValue != 0 else { return }
+            window.alphaValue = 0
+            window.ignoresMouseEvents = true
+        }
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 

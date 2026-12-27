@@ -7,7 +7,9 @@ swift build -c release
 
 APP="dist/GlassCommander.app"
 mkdir -p "$APP/Contents/MacOS"
-cp -f "$(swift build -c release --show-bin-path)/GlassCommander" "$APP/Contents/MacOS/GlassCommander"
+# swapped in under a new name: overwriting a running binary makes macOS kill the app
+cp -f "$(swift build -c release --show-bin-path)/GlassCommander" "$APP/Contents/MacOS/GlassCommander.new"
+mv -f "$APP/Contents/MacOS/GlassCommander.new" "$APP/Contents/MacOS/GlassCommander"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

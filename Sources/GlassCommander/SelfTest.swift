@@ -38,6 +38,11 @@ enum SelfTest {
         }
         var names: [String] { commander.state.visible.map { $0.url.lastPathComponent } }
 
+        var cameForward = false
+        _ = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid() { cameForward = true }
+        }
+
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 700_000_000)
             report("list", names == ["Folder"])
@@ -78,6 +83,7 @@ enum SelfTest {
                 }
             }
             report("window.png", drawn)
+            report("stayed in background", !cameForward)
             exit(failures == 0 ? 0 : 1)
         }
     }
