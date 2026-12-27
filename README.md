@@ -5,6 +5,9 @@ included), a path bar with folder suggestions and F-key letters.
 
 It browses and opens files. It does not copy, move, rename or delete yet.
 
+**[GlassPlay](https://github.com/dplyrndas/GlassPlay) depends on this repo**: its file picker is the
+`GlassCommanderKit` library from here. This repo depends on nothing and builds on its own.
+
 ## Keys
 
 | Key | Action |
